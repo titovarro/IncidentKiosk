@@ -14,6 +14,7 @@
    LAYOUT: top bar, step tiles left, ticket rail right; ticket drops to a bottom strip below 760px */
 :root{color-scheme:light dark;
 --bg:light-dark(#eef2fb,#0e1426);--panel:light-dark(#ffffff,#18213a);--ink:light-dark(#121a2e,#eef2fb);--mute:light-dark(#5a6478,#9aa6c2);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);
 --brand:#1f45c9;--brandInk:#fff;--go:#ffc72c;--goInk:#1a1400;--line:light-dark(#d9e0f0,#2a3656);--danger:#c8321f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -50,14 +51,15 @@ header h1{font-size:22px;margin:0;font-weight:900;flex:1;letter-spacing:-.01em}
 .ticket li b{text-align:right;font-weight:800}
 .ticket li button{background:none;border:0;padding:0;text-align:right;font-weight:800;text-decoration:underline dotted;text-underline-offset:3px}
 .ticket .empty{color:var(--mute);padding:12px 0;font-weight:700}
-textarea,input[type=text],select{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);color:var(--ink)}
+label{display:block;margin-bottom:6px}
+textarea,input[type=text],input[type=datetime-local],select{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);color:var(--ink)}
 textarea{min-height:110px;resize:vertical}
 .review{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin-bottom:16px}
 .review dt{color:var(--mute);font-weight:800}.review dd{margin:0;font-weight:800}
 .flag{background:color-mix(in srgb,var(--danger) 14%,var(--panel));border:2px solid var(--danger);border-radius:14px;padding:12px 14px;font-weight:800;margin-bottom:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 14px 12px 20px;border-radius:16px;display:flex;gap:14px;align-items:center;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9}
 .toast button{background:var(--go);color:var(--goInk);border:0;border-radius:10px;padding:8px 14px;font-weight:900;min-height:40px}
-.logbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.logbar select{width:auto;min-width:180px}
+.logbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.logbar select{width:auto;min-width:160px}.pair{display:flex;gap:8px;align-items:center}.pair label{margin:0}
 table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
 th{font-weight:900;background:color-mix(in srgb,var(--brand) 8%,var(--panel))}
@@ -65,9 +67,37 @@ td.t{white-space:nowrap}
 .del{background:none;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px}
 .del.arm{border-color:var(--danger);color:var(--danger)}
 .note{color:var(--mute);font-size:14px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat span{display:block;color:var(--mute);font-weight:800;font-size:14px}
+.stat b{display:block;font-size:clamp(22px,3vw,30px);font-weight:900;line-height:1.15;margin-top:2px}
+.stat small{color:var(--mute);font-weight:700;font-size:14px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px}
+.card h3{margin:0 0 12px;font-size:19px;font-weight:900}
+.card.wide{grid-column:1/-1}
+.pie{display:grid;grid-template-columns:minmax(140px,200px) minmax(0,1fr);gap:18px;align-items:center}
+.pie svg{width:100%;height:auto;display:block}
+.pie path{stroke:var(--panel);stroke-width:2;transition:opacity .15s}
+.pie svg:hover path{opacity:.55}.pie svg path:hover{opacity:1}
+.leg{list-style:none;margin:0;padding:0}
+.leg li{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+.leg i{width:14px;height:14px;border-radius:4px}
+.leg .n{color:var(--mute);text-align:right}.leg .p{font-weight:900;text-align:right;min-width:3.2em}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:5px 0;font-size:15px;font-weight:700}
+.hb .tr{background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:4px;height:14px}
+.hb .tr i{display:block;height:100%;border-radius:4px;background:var(--brand);min-width:2px}
+.hb .p{text-align:right;font-weight:900}
+.cols{display:flex;align-items:flex-end;gap:3px;height:180px;border-bottom:2px solid var(--line);padding-top:8px}
+.cols div{flex:1;height:100%;display:flex;align-items:flex-end}
+.cols i{display:block;width:100%;background:var(--brand);border-radius:4px 4px 0 0;min-height:0}
+.cols div:hover i{background:var(--go)}
+.xl{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-weight:700;margin-top:6px}
+.empty-card{text-align:center;padding:40px 18px}
+@media(max-width:600px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:220px;margin:auto}}
 .scroll{overflow-x:auto}
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding-bottom:120px}.ticket{position:static;order:2}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:112px}.tile b{font-size:18px}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:800}.stack td:empty{display:none}}
+@media(max-width:600px){header h1{flex-basis:100%;font-size:20px}.hbtn{flex:1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:800}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -77,6 +107,7 @@ td.t{white-space:nowrap}
   <h1>Behavior Incident Kiosk</h1>
   <button class="hbtn" id="navNew" aria-pressed="true">New incident</button>
   <button class="hbtn" id="navLog" aria-pressed="false">Log <span id="count"></span></button>
+  <button class="hbtn" id="navData" aria-pressed="false">Data</button>
 </header>
 <main class="wrap">
   <section class="stage" id="stage" aria-live="polite"></section>
@@ -86,17 +117,17 @@ td.t{white-space:nowrap}
 <script>
 {
 const CATS=[
- {id:'phys',label:'Physical aggression',color:'#d6452f',k:'P',items:['Hit','Kick','Bite','Scratch','Push','Pinch','Pull hair','Spit','Head-butt'],
+ {id:'phys',label:'Physical aggression',color:'var(--s3)',k:'P',items:['Hit','Kick','Bite','Scratch','Push','Pinch','Pull hair','Spit','Head-butt'],
   target:{q:'Who was it directed at?',opts:['Teacher','Aide / para','Other staff','Other student','Self','Object / property']}},
- {id:'sib',label:'Self-injury',color:'#8b3fc4',k:'S',items:['Head banging','Hitting self','Biting self','Scratching / picking','Pulling own hair','Other self-injury'],
+ {id:'sib',label:'Self-injury',color:'var(--s6)',k:'S',items:['Head banging','Hitting self','Biting self','Scratching / picking','Pulling own hair','Other self-injury'],
   target:{q:'Where on the body?',opts:['Head / face','Hands / arms','Legs / feet','Torso','Multiple areas']}},
- {id:'prop',label:'Property',color:'#c7741a',k:'D',items:['Threw object','Ripped / broke item','Swept items off desk','Flipped furniture','Kicked furniture','Wrote / drew on property'],
+ {id:'prop',label:'Property',color:'var(--s4)',k:'D',items:['Threw object','Ripped / broke item','Swept items off desk','Flipped furniture','Kicked furniture','Wrote / drew on property'],
   target:{q:'Was it aimed at someone?',opts:['At a teacher / staff','At a student','Not at anyone']}},
- {id:'verb',label:'Verbal',color:'#1f8a9c',k:'V',items:['Yelling / screaming','Profanity','Threat','Name-calling','Inappropriate comment'],
+ {id:'verb',label:'Verbal',color:'var(--s7)',k:'V',items:['Yelling / screaming','Profanity','Threat','Name-calling','Inappropriate comment'],
   target:{q:'Who was it directed at?',opts:['Teacher / staff','Other student','No one in particular']}},
- {id:'elope',label:'Leaving area',color:'#2b6fd6',k:'E',items:['Left seat / group','Left classroom','Left building','Left campus']},
- {id:'refuse',label:'Refusal',color:'#5b6b84',k:'R',items:['Refused task','Refused transition','Dropped to floor','Shut down / no response']},
- {id:'disr',label:'Disruption',color:'#b0306a',k:'X',items:['Tantrum / crying','Loud noises','Out of seat','Climbing','Disrupting peers']}
+ {id:'elope',label:'Elopement',color:'var(--s2)',k:'E',items:['Left seat / group','Left classroom','Left building','Left campus']},
+ {id:'refuse',label:'Refusal',color:'var(--s5)',k:'R',items:['Refused task','Refused transition','Dropped to floor','Shut down / no response']},
+ {id:'disr',label:'Disruption',color:'var(--s1)',k:'X',items:['Tantrum / crying','Loud noises','Out of seat','Climbing','Disrupting peers']}
 ];
 const LOCS=['Classroom','Hallway','Cafeteria','Playground','Bathroom','Bus','Specials / PE','Office','Other'];
 const BEFORE=['Demand / task given','Transition','Told "no" / item denied','Peer conflict','Unstructured time','Loud / sensory','Attention not given','Change in routine','Unknown'];
@@ -110,7 +141,7 @@ let students=store.get('bik_students',DEF_STUDENTS);
 let log=store.get('bik_log',[]);
 let custom=store.get('bik_custom',{});
 const behaviors=()=>cat().items.concat(custom[cur.cat]||[]);
-let view='new',cur=null,step=0,lastDeleted=null;
+let editingId=null,view='new',cur=null,step=0,lastDeleted=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cat=()=>CATS.find(c=>c.id===cur.cat);
@@ -130,29 +161,32 @@ function steps(){
   {key:'intensity',title:'How intense was it?',sub:''},
   {key:'resp',title:'How did staff respond?',sub:'Pick all that apply, then tap Next.',multi:true},
   {key:'duration',title:'How long did it last?',sub:''},
-  {key:'review',title:'Check and log it',sub:'Add a note if you want, then send.'});
+  {key:'review',title:()=>editingId?'Edit this incident':'Check and log it',sub:()=>editingId?'Tap any line in the incident summary to change it, or fix the date and time below.':'Add a note if you want, then send.'});
  return s}
 const val=v=>typeof v==='function'?v():v;
 
+// A–Z sort; catch-all choices (Other, Unknown, etc.) stay at the end
+const LAST=['Other','Other self-injury','Unknown','Multiple areas','No one in particular','Not at anyone'];
+const az=(a,f=x=>x)=>[...a].sort((x,y)=>(LAST.includes(f(x))-LAST.includes(f(y)))||f(x).localeCompare(f(y),undefined,{sensitivity:'base'}));
 function options(key){
  switch(key){
-  case'student':return students.map(n=>({v:n,l:n,sw:n[0]}));
-  case'cat':return CATS.map(c=>({v:c.id,l:c.label,c:c.color,s:c.items.slice(0,3).join(', ')+'…'}));
-  case'behavior':return behaviors().map(i=>({v:i,l:i,c:cat().color}));
-  case'target':return cat().target.opts.map(i=>({v:i,l:i}));
-  case'location':return LOCS.map(i=>({v:i,l:i}));
-  case'before':return BEFORE.map(i=>({v:i,l:i}));
+  case'student':return az(students).map(n=>({v:n,l:n,sw:n[0]}));
+  case'cat':return az(CATS,c=>c.label).map(c=>({v:c.id,l:c.label,c:c.color,s:az(c.items).slice(0,3).join(', ')+'…'}));
+  case'behavior':return az(behaviors()).map(i=>({v:i,l:i,c:cat().color}));
+  case'target':return az(cat().target.opts).map(i=>({v:i,l:i}));
+  case'location':return az(LOCS).map(i=>({v:i,l:i}));
+  case'before':return az(BEFORE).map(i=>({v:i,l:i}));
   case'intensity':return INT.map((i,n)=>({v:i.l,l:i.l,s:i.s,sw:n+1,c:['#3a9a5b','#e0a11b','#c8321f'][n]}));
-  case'resp':return RESP.map(i=>({v:i,l:i}));
+  case'resp':return az(RESP).map(i=>({v:i,l:i}));
   case'duration':return DUR.map(i=>({v:i,l:i}));
  }}
 
 function render(){
  $('#count').textContent=log.length?'('+log.length+')':'';
- $('#navNew').setAttribute('aria-pressed',view==='new');$('#navLog').setAttribute('aria-pressed',view==='log');
+ for(const v of['new','log','data'])$('#nav'+v[0].toUpperCase()+v.slice(1)).setAttribute('aria-pressed',view===v);
  $('#ticket').style.display=view==='new'?'':'none';
  document.querySelector('.wrap').style.gridTemplateColumns=view==='new'?'':'minmax(0,1fr)';
- view==='new'?renderStep():renderLog();
+ view==='new'?renderStep():view==='log'?renderLog():renderData();
  renderTicket()}
 
 function renderStep(){
@@ -163,8 +197,9 @@ function renderStep(){
   const restraint=cur.resp.includes('Physical restraint'),severe=cur.intensity==='Severe';
   body=(restraint||severe?'<div class="flag">'+(restraint?'Physical restraint was used. ':'')+'Follow your school\'s reporting steps (admin notice, parent contact, written report).</div>':'')+
   '<dl class="review">'+rows().map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1]||'—')+'</dd>').join('')+'</dl>'+
+  '<label for="when"><b>Date and time</b></label><input type="datetime-local" id="when" value="'+toLocalInput(cur.ts)+'" style="margin-bottom:14px">'+
   '<label for="note"><b>Note (optional)</b></label><textarea id="note" placeholder="Anything else worth recording">'+esc(cur.note)+'</textarea>'+
-  '<div class="actions"><button class="btn" id="back">Back</button><button class="btn go" id="submit">Log incident</button></div>';
+  '<div class="actions"><button class="btn" id="back">Back</button><button class="btn go" id="submit">'+(editingId?'Save changes':'Log incident')+'</button>'+(editingId?'<button class="btn" id="restart">Cancel edit</button>':'')+'</div>';
  }else{
   const opts=options(st.key);
   body='<div class="grid">'+opts.map(o=>{
@@ -175,24 +210,30 @@ function renderStep(){
    (st.key==='behavior'?'<button class="tile add" id="addBeh"><b>+ Add behavior</b><small>Saved under '+esc(cat().label)+'</small></button>':'')+'</div>'+
    '<div class="actions">'+(step>0?'<button class="btn" id="back">Back</button>':'')+
    (st.multi?'<button class="btn go" id="next"'+(cur.resp.length?'':' disabled')+'>Next</button>':'')+
-   (step>0?'<button class="btn" id="restart">Start over</button>':'')+'</div>';
+   (editingId?'<button class="btn" id="restart">Cancel edit</button>':step>0?'<button class="btn" id="restart">Start over</button>':'')+'</div>';
  }
  $('#stage').innerHTML=prog+'<h2>'+esc(val(st.title))+'</h2><p class="sub">'+esc(val(st.sub)||' ')+'</p>'+body;
  $('#stage').querySelectorAll('.tile[data-v]').forEach(b=>b.onclick=()=>pick(st,b.dataset.v));
  const bk=$('#back');if(bk)bk.onclick=()=>{step--;render()};
- const nx=$('#next');if(nx)nx.onclick=()=>{step++;render()};
- const rs=$('#restart');if(rs)rs.onclick=()=>{fresh();render()};
+ const nx=$('#next');if(nx)nx.onclick=()=>{advance();render()};
+ const rs=$('#restart');if(rs)rs.onclick=()=>{if(editingId){editingId=null;view='log'}fresh();render()};
+ const wh=$('#when');if(wh)wh.onchange=e=>{const t=new Date(e.target.value).getTime();if(!isNaN(t)){cur.ts=t;renderTicket()}};
  const ad=$('#addStu');if(ad)ad.onclick=addStudent;
  const ab=$('#addBeh');if(ab)ab.onclick=addBehavior;
  const sb=$('#submit');if(sb)sb.onclick=submit;
  const nt=$('#note');if(nt)nt.oninput=e=>cur.note=e.target.value;
 }
 
+// When editing, jump back to the review screen once every answer is filled in
+const complete=()=>steps().every(s=>s.key==='review'||(s.key==='resp'?cur.resp.length:cur[s.key]));
+function advance(){step=editingId&&complete()?steps().length-1:step+1}
+const toLocalInput=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+function startEdit(id){const r=log.find(x=>x.id===id);if(!r)return;cur=JSON.parse(JSON.stringify(r));editingId=id;view='new';step=steps().length-1;render();window.scrollTo({top:0})}
 function pick(st,v){
  if(st.multi){const i=cur.resp.indexOf(v);i<0?cur.resp.push(v):cur.resp.splice(i,1);render();return}
  if(st.key==='cat'&&cur.cat!==v){cur.behavior='';cur.target=''}
  if(st.key==='behavior'&&cur.behavior!==v)cur.target='';
- cur[st.key]=v;step++;render();window.scrollTo({top:0,behavior:'smooth'})}
+ cur[st.key]=v;advance();render();window.scrollTo({top:0,behavior:'smooth'})}
 
 // Turns an "+ Add" tile into a small text box; onSave gets the trimmed text
 function addTile(id,label,onSave){
@@ -212,11 +253,16 @@ function renderTicket(){
  const S=steps(),items=S.map((s,i)=>({s,i})).filter(x=>x.s.key!=='review'&&(x.s.key==='resp'?cur.resp.length:cur[x.s.key]));
  const label={student:'Student',cat:'Type',behavior:'Behavior',target:'Target',location:'Where',before:'Before',intensity:'Intensity',resp:'Response',duration:'Duration'};
  const show=k=>k==='cat'?cat().label:k==='resp'?cur.resp.join(', '):cur[k];
- $('#ticket').innerHTML='<h3>This incident</h3><div class="when">Started '+fmt(cur.ts)+'</div>'+
+ $('#ticket').innerHTML='<h3>'+(editingId?'Editing incident':'This incident')+'</h3><div class="when">'+fmt(cur.ts)+'</div>'+
   (items.length?'<ol>'+items.map(x=>'<li><span>'+label[x.s.key]+'</span><button data-i="'+x.i+'" aria-label="Change '+label[x.s.key]+'">'+esc(show(x.s.key))+'</button></li>').join('')+'</ol>':'<div class="empty">Your taps show up here. Tap any line to change it.</div>');
  $('#ticket').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{step=+b.dataset.i;render()})}
 
 function submit(){
+ if(editingId){
+  const i=log.findIndex(x=>x.id===editingId),old=log[i],rec={...cur,catLabel:cat().label,edited:Date.now()};
+  log[i]=rec;log.sort((a,b)=>b.ts-a.ts);store.set('bik_log',log);
+  editingId=null;fresh();view='log';render();
+  toast('Changes saved',()=>{const j=log.findIndex(x=>x.id===rec.id);log[j]=old;log.sort((a,b)=>b.ts-a.ts);store.set('bik_log',log);render()});return}
  const rec={...cur,id:Date.now().toString(36),logged:Date.now(),catLabel:cat().label};
  log.unshift(rec);store.set('bik_log',log);
  fresh();render();
@@ -235,7 +281,7 @@ function renderLog(){
  '<div class="logbar"><label for="flt" style="font-weight:800">Student</label><select id="flt"><option value="">All students</option>'+names.map(n=>'<option'+(n===filter?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
  '<button class="btn" id="copy">Copy as spreadsheet rows</button></div>'+
  (list.length?'<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Student</th><th>Behavior</th><th>Target</th><th>Where</th><th>Before</th><th>Intensity</th><th>Response</th><th>Length</th><th>Note</th><th></th></tr></thead><tbody>'+
- list.map(r=>'<tr><td class="t">'+esc(fmt(r.ts))+'</td><td>'+esc(r.student)+'</td><td>'+esc(r.catLabel+' → '+r.behavior)+'</td><td>'+esc(r.target)+'</td><td>'+esc(r.location)+'</td><td>'+esc(r.before)+'</td><td>'+esc(r.intensity)+'</td><td>'+esc(r.resp.join(', '))+'</td><td>'+esc(r.duration)+'</td><td>'+esc(r.note)+'</td><td><button class="del" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join('')+'</tbody></table></div>'
+ list.map(r=>'<tr><td class="t">'+esc(fmt(r.ts))+'</td><td>'+esc(r.student)+'</td><td>'+esc(r.catLabel+' → '+r.behavior)+'</td><td>'+esc(r.target)+'</td><td>'+esc(r.location)+'</td><td>'+esc(r.before)+'</td><td>'+esc(r.intensity)+'</td><td>'+esc(r.resp.join(', '))+'</td><td>'+esc(r.duration)+'</td><td>'+esc(r.note)+'</td><td style="white-space:nowrap"><button class="del" data-edit="'+esc(r.id)+'">Edit</button> <button class="del" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join('')+'</tbody></table></div>'
  :'<div class="review" style="display:block"><b>No incidents yet.</b> Tap New incident to log the first one.</div>')+
  '<p class="note">Copy pastes straight into Google Sheets or Excel (tab-separated, with headers).</p>';
  $('#flt').onchange=e=>{filter=e.target.value;render()};
@@ -243,12 +289,89 @@ function renderLog(){
   const H=['Date/time','Student','Category','Behavior','Target','Location','Before','Intensity','Response','Duration','Note'];
   const tsv=[H,...list.map(r=>[new Date(r.ts).toLocaleString(),r.student,r.catLabel,r.behavior,r.target,r.location,r.before,r.intensity,r.resp.join('; '),r.duration,(r.note||'').replace(/\s+/g,' ')])].map(a=>a.join('\t')).join('\n');
   try{await navigator.clipboard.writeText(tsv);toast('Copied '+list.length+' rows')}catch(e){toast('Copy was blocked by the browser')}};
- $('#stage').querySelectorAll('.del').forEach(b=>b.onclick=()=>{
+ $('#stage').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>startEdit(b.dataset.edit));
+ $('#stage').querySelectorAll('.del[data-id]').forEach(b=>b.onclick=()=>{
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap to confirm';setTimeout(()=>{b.classList.remove('arm');b.textContent='Delete'},3000);return}
   const rec=log.find(x=>x.id===b.dataset.id);log=log.filter(x=>x.id!==b.dataset.id);store.set('bik_log',log);render();
   toast('Deleted',()=>{log.push(rec);log.sort((a,b)=>b.ts-a.ts);store.set('bik_log',log);render()})})}
 
-$('#navNew').onclick=()=>{view='new';render()};
+// ---------- Data view ----------
+let dStu='',dRange='30';
+const pct=(n,t)=>t?Math.round(n/t*100):0;
+function tally(list,f){const m=new Map();for(const r of list){for(const k of[].concat(f(r)).filter(Boolean))m.set(k,(m.get(k)||0)+1)}return[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
+function bars(rows,total,limit=8){
+ if(!rows.length)return'<p class="sub">Nothing recorded yet.</p>';
+ return rows.slice(0,limit).map(([k,n])=>'<div class="hb" title="'+esc(k)+': '+n+' of '+total+'"><span>'+esc(k)+'</span><div class="tr"><i style="width:'+pct(n,Math.max(...rows.map(r=>r[1])))+'%"></i></div><span class="p">'+pct(n,total)+'%</span></div>').join('')}
+function pie(list){
+ const t=list.length,rows=az(CATS,c=>c.label).map(c=>[c,list.filter(r=>r.cat===c.id).length]).filter(x=>x[1]);
+ let a=-Math.PI/2,paths='';
+ const P=(ang,r)=>(100+r*Math.cos(ang)).toFixed(2)+' '+(100+r*Math.sin(ang)).toFixed(2);
+ for(const[c,n]of rows){
+  const tip=esc(c.label)+': '+n+' ('+pct(n,t)+'%)';
+  if(n===t){paths+='<path d="M100 10a90 90 0 1 1 0 180a90 90 0 1 1 0-180M100 48a52 52 0 1 0 0 104a52 52 0 1 0 0-104" fill-rule="evenodd" style="fill:'+c.color+'"><title>'+tip+'</title></path>';break}
+  const b=a+n/t*Math.PI*2,lg=b-a>Math.PI?1:0;
+  paths+='<path d="M'+P(a,90)+'A90 90 0 '+lg+' 1 '+P(b,90)+'L'+P(b,52)+'A52 52 0 '+lg+' 0 '+P(a,52)+'Z" style="fill:'+c.color+'"><title>'+tip+'</title></path>';a=b}
+ return '<div class="pie"><svg viewBox="0 0 200 200" role="img" aria-label="Incidents by behavior type">'+paths+
+  '<text x="100" y="98" text-anchor="middle" style="font:900 30px Nunito,sans-serif;fill:var(--ink)">'+t+'</text><text x="100" y="120" text-anchor="middle" style="font:700 13px Nunito,sans-serif;fill:var(--mute)">incident'+(t===1?'':'s')+'</text></svg>'+
+  '<ul class="leg">'+rows.map(([c,n])=>'<li><i style="background:'+c.color+'"></i><span>'+esc(c.label)+'</span><span class="n">'+n+'</span><span class="p">'+pct(n,t)+'%</span></li>').join('')+'</ul></div>'}
+function timeline(list){
+ const days=dRange==='all'?30:+dRange,today=new Date();today.setHours(0,0,0,0);
+ const counts=Array.from({length:days},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()-(days-1-i));const e=new Date(d);e.setDate(e.getDate()+1);return{d,n:list.filter(r=>r.ts>=+d&&r.ts<+e).length}});
+ const max=Math.max(1,...counts.map(c=>c.n)),f=d=>d.toLocaleDateString([], {month:'short',day:'numeric'});
+ return '<div class="cols">'+counts.map(c=>'<div title="'+f(c.d)+': '+c.n+' incident'+(c.n===1?'':'s')+'"><i style="height:'+(c.n/max*100)+'%"></i></div>').join('')+'</div>'+
+  '<div class="xl"><span>'+f(counts[0].d)+'</span><span>Most in a day: '+max+'</span><span>Today</span></div>'}
+const tod=r=>{const h=new Date(r.ts).getHours();return h<10?'Before 10 am':h<12?'10 am – noon':h<14?'Noon – 2 pm':'After 2 pm'};
+function renderData(){
+ const since=dRange==='all'?0:Date.now()-dRange*864e5;
+ const list=log.filter(r=>(!dStu||r.student===dStu)&&r.ts>=since),t=list.length;
+ const names=[...new Set(log.map(r=>r.student))].sort((a,b)=>a.localeCompare(b));
+ const hasSample=log.some(r=>r.sample);
+ const top=(rows)=>rows[0]?rows[0][0]:'—',topP=rows=>rows[0]?pct(rows[0][1],t)+'% of incidents':'';
+ const beh=tally(list,r=>r.behavior),trig=tally(list,r=>r.before),loc=tally(list,r=>r.location);
+ const severe=list.filter(r=>r.intensity==='Severe').length;
+ let h='<h2>'+(dStu?esc(dStu):'All students')+'</h2><p class="sub">'+t+' incident'+(t===1?'':'s')+' '+(dRange==='all'?'all time':'in the last '+dRange+' days')+'.</p>'+
+ '<div class="logbar"><span class="pair"><label for="dS" style="font-weight:800">Student</label><select id="dS"><option value="">All students</option>'+names.map(n=>'<option'+(n===dStu?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></span>'+
+ '<span class="pair"><label for="dR" style="font-weight:800">Time</label><select id="dR">'+[['7','Last 7 days'],['30','Last 30 days'],['all','All time']].map(([v,l])=>'<option value="'+v+'"'+(v===dRange?' selected':'')+'>'+l+'</option>').join('')+'</select></span>'+
+ (hasSample?'<button class="btn" id="clrS">Remove sample data</button>':'')+'</div>';
+ if(!t){
+  h+='<div class="card empty-card"><h3>No incidents to chart yet</h3><p class="sub">Log some incidents, or load practice data to see how this screen works.</p>'+(log.length?'':'<button class="btn go" id="addS" style="flex:none">Load 40 sample incidents</button>')+'</div>';
+ }else{
+  h+='<div class="stats">'+
+   '<div class="stat"><span>Incidents</span><b>'+t+'</b><small>'+(t/((dRange==='all'?Math.max(1,(Date.now()-Math.min(...list.map(r=>r.ts)))/864e5):+dRange)/7)).toFixed(1)+' per week</small></div>'+
+   '<div class="stat"><span>Most common behavior</span><b>'+esc(top(beh))+'</b><small>'+topP(beh)+'</small></div>'+
+   '<div class="stat"><span>Most common trigger</span><b>'+esc(top(trig))+'</b><small>'+topP(trig)+'</small></div>'+
+   '<div class="stat"><span>Severe</span><b>'+pct(severe,t)+'%</b><small>'+severe+' of '+t+' incidents</small></div></div>'+
+  '<div class="charts">'+
+   '<div class="card"><h3>Behavior types</h3>'+pie(list)+'</div>'+
+   '<div class="card"><h3>Incidents per day</h3>'+timeline(list)+'</div>'+
+   '<div class="card"><h3>Specific behaviors</h3>'+bars(beh,t)+'</div>'+
+   '<div class="card"><h3>What happened right before</h3>'+bars(trig,t)+'</div>'+
+   '<div class="card"><h3>Where</h3>'+bars(loc,t)+'</div>'+
+   '<div class="card"><h3>Time of day</h3>'+bars(['Before 10 am','10 am – noon','Noon – 2 pm','After 2 pm'].map(k=>[k,list.filter(r=>tod(r)===k).length]).filter(x=>x[1]),t,4)+'</div>'+
+   '<div class="card"><h3>Intensity</h3>'+bars(['Mild','Moderate','Severe'].map(k=>[k,list.filter(r=>r.intensity===k).length]).filter(x=>x[1]),t,3)+'</div>'+
+   '<div class="card"><h3>Staff responses</h3>'+bars(tally(list,r=>r.resp),t)+'<p class="note" style="margin:8px 0 0">Can add up past 100%, since staff often use more than one.</p></div>'+
+   (dStu?'':'<div class="card wide"><h3>By student</h3>'+bars(tally(list,r=>r.student),t,20)+'</div>')+
+  '</div><p class="note">Percentages are share of incidents in this view. Hover a bar or slice for counts.</p>';
+ }
+ $('#stage').innerHTML=h;
+ $('#dS').onchange=e=>{dStu=e.target.value;render()};
+ $('#dR').onchange=e=>{dRange=e.target.value;render()};
+ const as=$('#addS');if(as)as.onclick=()=>{log=log.concat(sampleData()).sort((a,b)=>b.ts-a.ts);store.set('bik_log',log);render()};
+ const cs=$('#clrS');if(cs)cs.onclick=()=>{log=log.filter(r=>!r.sample);store.set('bik_log',log);render();toast('Sample data removed')};
+}
+function sampleData(){
+ const R=a=>a[Math.floor(Math.random()*a.length)],out=[];
+ const w=[['phys',4],['disr',5],['refuse',4],['verb',3],['elope',2],['prop',2],['sib',1]].flatMap(([k,n])=>Array(n).fill(k));
+ for(let i=0;i<40;i++){
+  const k=R(w),c=CATS.find(x=>x.id===k),d=new Date();d.setDate(d.getDate()-Math.floor(Math.random()*30));d.setHours(8+Math.floor(Math.random()*7),Math.floor(Math.random()*60));
+  const resp=[R(RESP.slice(0,6))];if(Math.random()<.4)resp.push(R(['Called for support','Calm-down area','Offered choice']));
+  out.push({id:'s'+i+Date.now().toString(36),ts:+d,logged:+d,sample:true,student:R(DEF_STUDENTS),cat:c.id,catLabel:c.label,behavior:R(c.items),target:c.target?R(c.target.opts):'',
+   location:R(['Classroom','Classroom','Classroom','Hallway','Cafeteria','Playground','Specials / PE']),before:R(['Demand / task given','Demand / task given','Transition','Transition','Told "no" / item denied','Peer conflict','Unstructured time','Loud / sensory']),
+   intensity:R(['Mild','Mild','Moderate','Moderate','Severe']),resp:[...new Set(resp)],duration:R(DUR.slice(0,3)),note:'Sample entry'})}
+ return out}
+
+$('#navData').onclick=()=>{view='data';render()};
+$('#navNew').onclick=()=>{if(editingId){editingId=null;fresh()}view='new';render()};
 $('#navLog').onclick=()=>{view='log';render()};
 fresh();render();
 }
