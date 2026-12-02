@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behavior Incident Kiosk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quick, no-nonsense — a staff member mid-incident taps fast and moves on
+   IDEA: a fast-food ordering kiosk: big picture tiles, one choice per screen, an "order" ticket that builds up
+   PICTURE: the tile grid itself, with a running ticket rail showing each pick as a line item
+   COLOUR and TYPE: kiosk blue field, white tiles, one category colour per behavior family, sunny yellow for the go button; Nunito rounded
+   LAYOUT: top bar, step tiles left, ticket rail right; ticket drops to a bottom strip below 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2fb,#0e1426);--panel:light-dark(#ffffff,#18213a);--ink:light-dark(#121a2e,#eef2fb);--mute:light-dark(#5a6478,#9aa6c2);
+--brand:#1f45c9;--brandInk:#fff;--go:#ffc72c;--goInk:#1a1400;--line:light-dark(#d9e0f0,#2a3656);--danger:#c8321f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+header{background:var(--brand);color:var(--brandInk);display:flex;align-items:center;gap:12px;padding:12px max(3vw,14px);flex-wrap:wrap}
+header h1{font-size:22px;margin:0;font-weight:900;flex:1;letter-spacing:-.01em}
+.hbtn{background:rgba(255,255,255,.14);border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:800;color:#fff}
+.hbtn[aria-pressed=true]{background:#fff;color:var(--brand)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:20px max(3vw,14px);max-width:1340px;margin:auto}
+.stage h2{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 4px;font-weight:900;text-wrap:balance}
+.stage .sub{color:var(--mute);margin:0 0 18px;font-weight:700}
+.prog{display:flex;gap:4px;margin:0 0 16px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.tile{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:20px;min-height:132px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;box-shadow:0 3px 0 var(--line);transition:transform .08s}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tile b{font-size:21px;font-weight:900;line-height:1.1}
+.tile small{color:var(--mute);font-weight:700;font-size:14px}
+.tile .sw{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px}
+.tile.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--panel))}
+.tile.sel::after{content:"✓";position:absolute;top:12px;right:14px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900}
+.tile.add{border-style:dashed;box-shadow:none;justify-content:center;align-items:center;text-align:center}
+.actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;min-height:52px;padding:12px 22px;font-weight:900;font-size:17px;background:var(--panel);border:2px solid var(--line)}
+.btn.go{background:var(--go);color:var(--goInk);border-color:var(--go);flex:1;min-width:200px}
+.btn.go:disabled{opacity:.45;cursor:not-allowed}
+.ticket{background:var(--panel);border-radius:20px;padding:18px;align-self:start;position:sticky;top:16px;border:2px solid var(--line)}
+.ticket h3{margin:0 0 2px;font-size:20px;font-weight:900}
+.ticket .when{color:var(--mute);font-size:14px;font-weight:700;margin-bottom:12px}
+.ticket ol{list-style:none;margin:0;padding:0;border-top:2px dashed var(--line)}
+.ticket li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ticket li span{color:var(--mute);font-weight:700;flex:none}
+.ticket li b{text-align:right;font-weight:800}
+.ticket li button{background:none;border:0;padding:0;text-align:right;font-weight:800;text-decoration:underline dotted;text-underline-offset:3px}
+.ticket .empty{color:var(--mute);padding:12px 0;font-weight:700}
+textarea,input[type=text],select{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.review{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin-bottom:16px}
+.review dt{color:var(--mute);font-weight:800}.review dd{margin:0;font-weight:800}
+.flag{background:color-mix(in srgb,var(--danger) 14%,var(--panel));border:2px solid var(--danger);border-radius:14px;padding:12px 14px;font-weight:800;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 14px 12px 20px;border-radius:16px;display:flex;gap:14px;align-items:center;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9}
+.toast button{background:var(--go);color:var(--goInk);border:0;border-radius:10px;padding:8px 14px;font-weight:900;min-height:40px}
+.logbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.logbar select{width:auto;min-width:180px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-weight:900;background:color-mix(in srgb,var(--brand) 8%,var(--panel))}
+td.t{white-space:nowrap}
+.del{background:none;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px}
+.del.arm{border-color:var(--danger);color:var(--danger)}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding-bottom:120px}.ticket{position:static;order:2}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:112px}.tile b{font-size:18px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:800}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>Behavior Incident Kiosk</h1>
+  <button class="hbtn" id="navNew" aria-pressed="true">New incident</button>
+  <button class="hbtn" id="navLog" aria-pressed="false">Log <span id="count"></span></button>
+</header>
+<main class="wrap">
+  <section class="stage" id="stage" aria-live="polite"></section>
+  <aside class="ticket" id="ticket"></aside>
+</main>
+<div id="toastHost"></div>
+<script>
+{
+const CATS=[
+ {id:'phys',label:'Physical aggression',color:'#d6452f',k:'P',items:['Hit','Kick','Bite','Scratch','Push','Pinch','Pull hair','Spit','Head-butt'],
+  target:{q:'Who was it directed at?',opts:['Teacher','Aide / para','Other staff','Other student','Self','Object / property']}},
+ {id:'sib',label:'Self-injury',color:'#8b3fc4',k:'S',items:['Head banging','Hitting self','Biting self','Scratching / picking','Pulling own hair','Other self-injury'],
+  target:{q:'Where on the body?',opts:['Head / face','Hands / arms','Legs / feet','Torso','Multiple areas']}},
+ {id:'prop',label:'Property',color:'#c7741a',k:'D',items:['Threw object','Ripped / broke item','Swept items off desk','Flipped furniture','Kicked furniture','Wrote / drew on property'],
+  target:{q:'Was it aimed at someone?',opts:['At a teacher / staff','At a student','Not at anyone']}},
+ {id:'verb',label:'Verbal',color:'#1f8a9c',k:'V',items:['Yelling / screaming','Profanity','Threat','Name-calling','Inappropriate comment'],
+  target:{q:'Who was it directed at?',opts:['Teacher / staff','Other student','No one in particular']}},
+ {id:'elope',label:'Leaving area',color:'#2b6fd6',k:'E',items:['Left seat / group','Left classroom','Left building','Left campus']},
+ {id:'refuse',label:'Refusal',color:'#5b6b84',k:'R',items:['Refused task','Refused transition','Dropped to floor','Shut down / no response']},
+ {id:'disr',label:'Disruption',color:'#b0306a',k:'X',items:['Tantrum / crying','Loud noises','Out of seat','Climbing','Disrupting peers']}
+];
+const LOCS=['Classroom','Hallway','Cafeteria','Playground','Bathroom','Bus','Specials / PE','Office','Other'];
+const BEFORE=['Demand / task given','Transition','Told "no" / item denied','Peer conflict','Unstructured time','Loud / sensory','Attention not given','Change in routine','Unknown'];
+const INT=[{l:'Mild',s:'Brief, redirected easily'},{l:'Moderate',s:'Needed support to stop'},{l:'Severe',s:'Risk of injury / crisis'}];
+const RESP=['Verbal redirect','Offered break','Planned ignoring','Removed demand','Offered choice','Calm-down area','Moved peers away','Called for support','Contacted parent','Physical restraint'];
+const DUR=['Under 1 min','1–5 min','5–15 min','15–30 min','Over 30 min'];
+const DEF_STUDENTS=['Ava R.','Ben T.','Carlos M.','Dani K.','Eli W.','Jordan P.'];
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let students=store.get('bik_students',DEF_STUDENTS);
+let log=store.get('bik_log',[]);
+let custom=store.get('bik_custom',{});
+const behaviors=()=>cat().items.concat(custom[cur.cat]||[]);
+let view='new',cur=null,step=0,lastDeleted=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cat=()=>CATS.find(c=>c.id===cur.cat);
+const fmt=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+
+function fresh(){cur={ts:Date.now(),student:'',cat:'',behavior:'',target:'',location:'',before:'',intensity:'',resp:[],duration:'',note:''};step=0}
+
+// Step list is built from the current answers, so the target step only appears when the category has one
+function steps(){
+ const s=[
+  {key:'student',title:'Which student?',sub:'Tap a name. Add a student if they are missing.'},
+  {key:'cat',title:'What kind of behavior?',sub:'Pick the closest family. You will get more specific next.'},
+  {key:'behavior',title:()=>cat().label+': what happened?',sub:'Pick the specific behavior.'}];
+ if(cur.cat&&cat().target)s.push({key:'target',title:()=>cat().target.q,sub:()=>cur.behavior});
+ s.push({key:'location',title:'Where did it happen?',sub:''},
+  {key:'before',title:'What happened right before?',sub:'The trigger, if you know it.'},
+  {key:'intensity',title:'How intense was it?',sub:''},
+  {key:'resp',title:'How did staff respond?',sub:'Pick all that apply, then tap Next.',multi:true},
+  {key:'duration',title:'How long did it last?',sub:''},
+  {key:'review',title:'Check and log it',sub:'Add a note if you want, then send.'});
+ return s}
+const val=v=>typeof v==='function'?v():v;
+
+function options(key){
+ switch(key){
+  case'student':return students.map(n=>({v:n,l:n,sw:n[0]}));
+  case'cat':return CATS.map(c=>({v:c.id,l:c.label,c:c.color,s:c.items.slice(0,3).join(', ')+'…'}));
+  case'behavior':return behaviors().map(i=>({v:i,l:i,c:cat().color}));
+  case'target':return cat().target.opts.map(i=>({v:i,l:i}));
+  case'location':return LOCS.map(i=>({v:i,l:i}));
+  case'before':return BEFORE.map(i=>({v:i,l:i}));
+  case'intensity':return INT.map((i,n)=>({v:i.l,l:i.l,s:i.s,sw:n+1,c:['#3a9a5b','#e0a11b','#c8321f'][n]}));
+  case'resp':return RESP.map(i=>({v:i,l:i}));
+  case'duration':return DUR.map(i=>({v:i,l:i}));
+ }}
+
+function render(){
+ $('#count').textContent=log.length?'('+log.length+')':'';
+ $('#navNew').setAttribute('aria-pressed',view==='new');$('#navLog').setAttribute('aria-pressed',view==='log');
+ $('#ticket').style.display=view==='new'?'':'none';
+ document.querySelector('.wrap').style.gridTemplateColumns=view==='new'?'':'minmax(0,1fr)';
+ view==='new'?renderStep():renderLog();
+ renderTicket()}
+
+function renderStep(){
+ const S=steps(),st=S[step];
+ const prog='<div class="prog">'+S.map((_,i)=>'<i class="'+(i<=step?'on':'')+'"></i>').join('')+'</div>';
+ let body='';
+ if(st.key==='review'){
+  const restraint=cur.resp.includes('Physical restraint'),severe=cur.intensity==='Severe';
+  body=(restraint||severe?'<div class="flag">'+(restraint?'Physical restraint was used. ':'')+'Follow your school\'s reporting steps (admin notice, parent contact, written report).</div>':'')+
+  '<dl class="review">'+rows().map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1]||'—')+'</dd>').join('')+'</dl>'+
+  '<label for="note"><b>Note (optional)</b></label><textarea id="note" placeholder="Anything else worth recording">'+esc(cur.note)+'</textarea>'+
+  '<div class="actions"><button class="btn" id="back">Back</button><button class="btn go" id="submit">Log incident</button></div>';
+ }else{
+  const opts=options(st.key);
+  body='<div class="grid">'+opts.map(o=>{
+   const on=st.multi?cur.resp.includes(o.v):cur[st.key]===o.v;
+   return '<button class="tile'+(on?' sel':'')+'" data-v="'+esc(o.v)+'">'+(o.sw!=null?'<span class="sw" style="background:'+(o.c||'var(--brand)')+'">'+esc(o.sw)+'</span>':o.c?'<span class="sw" style="background:'+o.c+';width:14px;height:14px;border-radius:50%"></span>':'')+
+    '<b>'+esc(o.l)+'</b>'+(o.s?'<small>'+esc(o.s)+'</small>':'')+'</button>'}).join('')+
+   (st.key==='student'?'<button class="tile add" id="addStu"><b>+ Add student</b></button>':'')+
+   (st.key==='behavior'?'<button class="tile add" id="addBeh"><b>+ Add behavior</b><small>Saved under '+esc(cat().label)+'</small></button>':'')+'</div>'+
+   '<div class="actions">'+(step>0?'<button class="btn" id="back">Back</button>':'')+
+   (st.multi?'<button class="btn go" id="next"'+(cur.resp.length?'':' disabled')+'>Next</button>':'')+
+   (step>0?'<button class="btn" id="restart">Start over</button>':'')+'</div>';
+ }
+ $('#stage').innerHTML=prog+'<h2>'+esc(val(st.title))+'</h2><p class="sub">'+esc(val(st.sub)||' ')+'</p>'+body;
+ $('#stage').querySelectorAll('.tile[data-v]').forEach(b=>b.onclick=()=>pick(st,b.dataset.v));
+ const bk=$('#back');if(bk)bk.onclick=()=>{step--;render()};
+ const nx=$('#next');if(nx)nx.onclick=()=>{step++;render()};
+ const rs=$('#restart');if(rs)rs.onclick=()=>{fresh();render()};
+ const ad=$('#addStu');if(ad)ad.onclick=addStudent;
+ const ab=$('#addBeh');if(ab)ab.onclick=addBehavior;
+ const sb=$('#submit');if(sb)sb.onclick=submit;
+ const nt=$('#note');if(nt)nt.oninput=e=>cur.note=e.target.value;
+}
+
+function pick(st,v){
+ if(st.multi){const i=cur.resp.indexOf(v);i<0?cur.resp.push(v):cur.resp.splice(i,1);render();return}
+ if(st.key==='cat'&&cur.cat!==v){cur.behavior='';cur.target=''}
+ if(st.key==='behavior'&&cur.behavior!==v)cur.target='';
+ cur[st.key]=v;step++;render();window.scrollTo({top:0,behavior:'smooth'})}
+
+// Turns an "+ Add" tile into a small text box; onSave gets the trimmed text
+function addTile(id,label,onSave){
+ $('#'+id).outerHTML='<div class="tile add" style="justify-content:flex-end;align-items:stretch;text-align:left"><label for="newVal"><b>'+esc(label)+'</b></label><input type="text" id="newVal" maxlength="40"><button class="btn go" id="saveVal" style="min-width:0;margin-top:8px">Add</button></div>';
+ const inp=$('#newVal');inp.focus();
+ const save=()=>{const n=inp.value.trim();if(n)onSave(n)};
+ $('#saveVal').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter')save()}}
+function addStudent(){addTile('addStu','Name or initials',n=>{if(!students.includes(n)){students.push(n);store.set('bik_students',students)}cur.student=n;step++;render()})}
+function addBehavior(){addTile('addBeh','New behavior',n=>{
+ if(!behaviors().some(b=>b.toLowerCase()===n.toLowerCase())){(custom[cur.cat]=custom[cur.cat]||[]).push(n);store.set('bik_custom',custom)}
+ pick(steps()[step],behaviors().find(b=>b.toLowerCase()===n.toLowerCase()))})}
+
+function rows(r=cur){return[['Student',r.student],['Behavior',[CATS.find(c=>c.id===r.cat)?.label,r.behavior].filter(Boolean).join(' → ')],['Directed at / where',r.target],['Location',r.location],['Right before',r.before],['Intensity',r.intensity],['Staff response',r.resp.join(', ')],['Duration',r.duration]]}
+
+function renderTicket(){
+ if(view!=='new')return;
+ const S=steps(),items=S.map((s,i)=>({s,i})).filter(x=>x.s.key!=='review'&&(x.s.key==='resp'?cur.resp.length:cur[x.s.key]));
+ const label={student:'Student',cat:'Type',behavior:'Behavior',target:'Target',location:'Where',before:'Before',intensity:'Intensity',resp:'Response',duration:'Duration'};
+ const show=k=>k==='cat'?cat().label:k==='resp'?cur.resp.join(', '):cur[k];
+ $('#ticket').innerHTML='<h3>This incident</h3><div class="when">Started '+fmt(cur.ts)+'</div>'+
+  (items.length?'<ol>'+items.map(x=>'<li><span>'+label[x.s.key]+'</span><button data-i="'+x.i+'" aria-label="Change '+label[x.s.key]+'">'+esc(show(x.s.key))+'</button></li>').join('')+'</ol>':'<div class="empty">Your taps show up here. Tap any line to change it.</div>');
+ $('#ticket').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{step=+b.dataset.i;render()})}
+
+function submit(){
+ const rec={...cur,id:Date.now().toString(36),logged:Date.now(),catLabel:cat().label};
+ log.unshift(rec);store.set('bik_log',log);
+ fresh();render();
+ toast('Incident logged for '+rec.student,()=>{log=log.filter(x=>x.id!==rec.id);store.set('bik_log',log);render()})}
+
+function toast(msg,undo){
+ const h=$('#toastHost');h.innerHTML='<div class="toast" role="status"><span>'+esc(msg)+'</span>'+(undo?'<button id="undo">Undo</button>':'')+'</div>';
+ if(undo)$('#undo').onclick=()=>{undo();h.innerHTML=''};
+ clearTimeout(toast.t);toast.t=setTimeout(()=>h.innerHTML='',6000)}
+
+let filter='';
+function renderLog(){
+ const list=filter?log.filter(r=>r.student===filter):log;
+ const names=[...new Set(log.map(r=>r.student))].sort();
+ $('#stage').innerHTML='<h2>Incident log</h2><p class="sub">'+list.length+' incident'+(list.length===1?'':'s')+(filter?' for '+esc(filter):'')+'. Saved in this browser only.</p>'+
+ '<div class="logbar"><label for="flt" style="font-weight:800">Student</label><select id="flt"><option value="">All students</option>'+names.map(n=>'<option'+(n===filter?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
+ '<button class="btn" id="copy">Copy as spreadsheet rows</button></div>'+
+ (list.length?'<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Student</th><th>Behavior</th><th>Target</th><th>Where</th><th>Before</th><th>Intensity</th><th>Response</th><th>Length</th><th>Note</th><th></th></tr></thead><tbody>'+
+ list.map(r=>'<tr><td class="t">'+esc(fmt(r.ts))+'</td><td>'+esc(r.student)+'</td><td>'+esc(r.catLabel+' → '+r.behavior)+'</td><td>'+esc(r.target)+'</td><td>'+esc(r.location)+'</td><td>'+esc(r.before)+'</td><td>'+esc(r.intensity)+'</td><td>'+esc(r.resp.join(', '))+'</td><td>'+esc(r.duration)+'</td><td>'+esc(r.note)+'</td><td><button class="del" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join('')+'</tbody></table></div>'
+ :'<div class="review" style="display:block"><b>No incidents yet.</b> Tap New incident to log the first one.</div>')+
+ '<p class="note">Copy pastes straight into Google Sheets or Excel (tab-separated, with headers).</p>';
+ $('#flt').onchange=e=>{filter=e.target.value;render()};
+ $('#copy').onclick=async()=>{
+  const H=['Date/time','Student','Category','Behavior','Target','Location','Before','Intensity','Response','Duration','Note'];
+  const tsv=[H,...list.map(r=>[new Date(r.ts).toLocaleString(),r.student,r.catLabel,r.behavior,r.target,r.location,r.before,r.intensity,r.resp.join('; '),r.duration,(r.note||'').replace(/\s+/g,' ')])].map(a=>a.join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(tsv);toast('Copied '+list.length+' rows')}catch(e){toast('Copy was blocked by the browser')}};
+ $('#stage').querySelectorAll('.del').forEach(b=>b.onclick=()=>{
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap to confirm';setTimeout(()=>{b.classList.remove('arm');b.textContent='Delete'},3000);return}
+  const rec=log.find(x=>x.id===b.dataset.id);log=log.filter(x=>x.id!==b.dataset.id);store.set('bik_log',log);render();
+  toast('Deleted',()=>{log.push(rec);log.sort((a,b)=>b.ts-a.ts);store.set('bik_log',log);render()})})}
+
+$('#navNew').onclick=()=>{view='new';render()};
+$('#navLog').onclick=()=>{view='log';render()};
+fresh();render();
+}
+</script>
+</body>
+</html>
